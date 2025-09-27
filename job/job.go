@@ -31,7 +31,6 @@ import (
 	"time"
 
 	"github.com/nginxinc/nginx-k8s-supportpkg/collector"
-	data_collector "github.com/nginxinc/nginx-k8s-supportpkg/collector"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -94,7 +93,7 @@ func (j Job) Collect(dc *collector.DataCollector) (error, bool, []string) {
 	}
 }
 
-func (j Job) GetFilesFromJobResult(dc *data_collector.DataCollector, jobResult JobResult) []string {
+func (j Job) GetFilesFromJobResult(dc *collector.DataCollector, jobResult JobResult) []string {
 	files := make([]string, 0, len(jobResult.Files))
 	for filename := range jobResult.Files {
 		if len(filename) > 0 {
@@ -110,7 +109,7 @@ func CommonJobList() []Job {
 		{
 			Name:    "pod-list",
 			Timeout: time.Second * 10,
-			Execute: func(dc *data_collector.DataCollector, ctx context.Context, ch chan JobResult) {
+			Execute: func(dc *collector.DataCollector, ctx context.Context, ch chan JobResult) {
 				jobResult := JobResult{Files: make(map[string][]byte), Error: nil}
 				for _, namespace := range dc.Namespaces {
 					result, err := dc.K8sCoreClientSet.CoreV1().Pods(namespace).List(ctx, metav1.ListOptions{})
@@ -127,7 +126,7 @@ func CommonJobList() []Job {
 		{
 			Name:    "collect-pods-logs",
 			Timeout: time.Second * 120,
-			Execute: func(dc *data_collector.DataCollector, ctx context.Context, ch chan JobResult) {
+			Execute: func(dc *collector.DataCollector, ctx context.Context, ch chan JobResult) {
 				jobResult := JobResult{Files: make(map[string][]byte), Error: nil}
 				for _, namespace := range dc.Namespaces {
 					pods, err := dc.K8sCoreClientSet.CoreV1().Pods(namespace).List(ctx, metav1.ListOptions{})
@@ -165,7 +164,7 @@ func CommonJobList() []Job {
 		{
 			Name:    "pv-list",
 			Timeout: time.Second * 10,
-			Execute: func(dc *data_collector.DataCollector, ctx context.Context, ch chan JobResult) {
+			Execute: func(dc *collector.DataCollector, ctx context.Context, ch chan JobResult) {
 				jobResult := JobResult{Files: make(map[string][]byte), Error: nil}
 				for _, namespace := range dc.Namespaces {
 					result, err := dc.K8sCoreClientSet.CoreV1().PersistentVolumes().List(ctx, metav1.ListOptions{})
@@ -182,7 +181,7 @@ func CommonJobList() []Job {
 		{
 			Name:    "pvc-list",
 			Timeout: time.Second * 10,
-			Execute: func(dc *data_collector.DataCollector, ctx context.Context, ch chan JobResult) {
+			Execute: func(dc *collector.DataCollector, ctx context.Context, ch chan JobResult) {
 				jobResult := JobResult{Files: make(map[string][]byte), Error: nil}
 				for _, namespace := range dc.Namespaces {
 					result, err := dc.K8sCoreClientSet.CoreV1().PersistentVolumeClaims(namespace).List(ctx, metav1.ListOptions{})
@@ -199,7 +198,7 @@ func CommonJobList() []Job {
 		{
 			Name:    "sc-list",
 			Timeout: time.Second * 10,
-			Execute: func(dc *data_collector.DataCollector, ctx context.Context, ch chan JobResult) {
+			Execute: func(dc *collector.DataCollector, ctx context.Context, ch chan JobResult) {
 				jobResult := JobResult{Files: make(map[string][]byte), Error: nil}
 				for _, namespace := range dc.Namespaces {
 					result, err := dc.K8sCoreClientSet.StorageV1().StorageClasses().List(ctx, metav1.ListOptions{})
@@ -216,7 +215,7 @@ func CommonJobList() []Job {
 		{
 			Name:    "apiresources-list",
 			Timeout: time.Second * 10,
-			Execute: func(dc *data_collector.DataCollector, ctx context.Context, ch chan JobResult) {
+			Execute: func(dc *collector.DataCollector, ctx context.Context, ch chan JobResult) {
 				jobResult := JobResult{Files: make(map[string][]byte), Error: nil}
 				for _, namespace := range dc.Namespaces {
 					result, err := dc.K8sCoreClientSet.DiscoveryClient.ServerPreferredResources()
@@ -233,7 +232,7 @@ func CommonJobList() []Job {
 		{
 			Name:    "apiversions-list",
 			Timeout: time.Second * 10,
-			Execute: func(dc *data_collector.DataCollector, ctx context.Context, ch chan JobResult) {
+			Execute: func(dc *collector.DataCollector, ctx context.Context, ch chan JobResult) {
 				jobResult := JobResult{Files: make(map[string][]byte), Error: nil}
 				for _, namespace := range dc.Namespaces {
 					result, err := dc.K8sCoreClientSet.DiscoveryClient.ServerGroups()
@@ -250,7 +249,7 @@ func CommonJobList() []Job {
 		{
 			Name:    "events-list",
 			Timeout: time.Second * 10,
-			Execute: func(dc *data_collector.DataCollector, ctx context.Context, ch chan JobResult) {
+			Execute: func(dc *collector.DataCollector, ctx context.Context, ch chan JobResult) {
 				jobResult := JobResult{Files: make(map[string][]byte), Error: nil}
 				for _, namespace := range dc.Namespaces {
 					result, err := dc.K8sCoreClientSet.CoreV1().Events(namespace).List(ctx, metav1.ListOptions{})
@@ -267,7 +266,7 @@ func CommonJobList() []Job {
 		{
 			Name:    "configmap-list",
 			Timeout: time.Second * 10,
-			Execute: func(dc *data_collector.DataCollector, ctx context.Context, ch chan JobResult) {
+			Execute: func(dc *collector.DataCollector, ctx context.Context, ch chan JobResult) {
 				jobResult := JobResult{Files: make(map[string][]byte), Error: nil}
 				for _, namespace := range dc.Namespaces {
 					result, err := dc.K8sCoreClientSet.CoreV1().ConfigMaps(namespace).List(ctx, metav1.ListOptions{})
@@ -285,7 +284,7 @@ func CommonJobList() []Job {
 		{
 			Name:    "service-list",
 			Timeout: time.Second * 10,
-			Execute: func(dc *data_collector.DataCollector, ctx context.Context, ch chan JobResult) {
+			Execute: func(dc *collector.DataCollector, ctx context.Context, ch chan JobResult) {
 				jobResult := JobResult{Files: make(map[string][]byte), Error: nil}
 				for _, namespace := range dc.Namespaces {
 					result, err := dc.K8sCoreClientSet.CoreV1().Services(namespace).List(ctx, metav1.ListOptions{})
@@ -302,7 +301,7 @@ func CommonJobList() []Job {
 		{
 			Name:    "deployment-list",
 			Timeout: time.Second * 10,
-			Execute: func(dc *data_collector.DataCollector, ctx context.Context, ch chan JobResult) {
+			Execute: func(dc *collector.DataCollector, ctx context.Context, ch chan JobResult) {
 				jobResult := JobResult{Files: make(map[string][]byte), Error: nil}
 				for _, namespace := range dc.Namespaces {
 					result, err := dc.K8sCoreClientSet.AppsV1().Deployments(namespace).List(ctx, metav1.ListOptions{})
@@ -319,7 +318,7 @@ func CommonJobList() []Job {
 		{
 			Name:    "statefulset-list",
 			Timeout: time.Second * 10,
-			Execute: func(dc *data_collector.DataCollector, ctx context.Context, ch chan JobResult) {
+			Execute: func(dc *collector.DataCollector, ctx context.Context, ch chan JobResult) {
 				jobResult := JobResult{Files: make(map[string][]byte), Error: nil}
 				for _, namespace := range dc.Namespaces {
 					result, err := dc.K8sCoreClientSet.AppsV1().StatefulSets(namespace).List(ctx, metav1.ListOptions{})
@@ -336,7 +335,7 @@ func CommonJobList() []Job {
 		{
 			Name:    "daemonsets-list",
 			Timeout: time.Second * 10,
-			Execute: func(dc *data_collector.DataCollector, ctx context.Context, ch chan JobResult) {
+			Execute: func(dc *collector.DataCollector, ctx context.Context, ch chan JobResult) {
 				jobResult := JobResult{Files: make(map[string][]byte), Error: nil}
 				for _, namespace := range dc.Namespaces {
 					result, err := dc.K8sCoreClientSet.AppsV1().DaemonSets(namespace).List(ctx, metav1.ListOptions{})
@@ -353,7 +352,7 @@ func CommonJobList() []Job {
 		{
 			Name:    "replicaset-list",
 			Timeout: time.Second * 10,
-			Execute: func(dc *data_collector.DataCollector, ctx context.Context, ch chan JobResult) {
+			Execute: func(dc *collector.DataCollector, ctx context.Context, ch chan JobResult) {
 				jobResult := JobResult{Files: make(map[string][]byte), Error: nil}
 				for _, namespace := range dc.Namespaces {
 					result, err := dc.K8sCoreClientSet.AppsV1().ReplicaSets(namespace).List(ctx, metav1.ListOptions{})
@@ -370,7 +369,7 @@ func CommonJobList() []Job {
 		{
 			Name:    "lease-list",
 			Timeout: time.Second * 10,
-			Execute: func(dc *data_collector.DataCollector, ctx context.Context, ch chan JobResult) {
+			Execute: func(dc *collector.DataCollector, ctx context.Context, ch chan JobResult) {
 				jobResult := JobResult{Files: make(map[string][]byte), Error: nil}
 				for _, namespace := range dc.Namespaces {
 					result, err := dc.K8sCoreClientSet.CoordinationV1().Leases(namespace).List(ctx, metav1.ListOptions{})
@@ -387,7 +386,7 @@ func CommonJobList() []Job {
 		{
 			Name:    "roles-list",
 			Timeout: time.Second * 10,
-			Execute: func(dc *data_collector.DataCollector, ctx context.Context, ch chan JobResult) {
+			Execute: func(dc *collector.DataCollector, ctx context.Context, ch chan JobResult) {
 				jobResult := JobResult{Files: make(map[string][]byte), Error: nil}
 				for _, namespace := range dc.Namespaces {
 					result, err := dc.K8sCoreClientSet.RbacV1().Roles(namespace).List(ctx, metav1.ListOptions{})
@@ -404,7 +403,7 @@ func CommonJobList() []Job {
 		{
 			Name:    "serviceaccounts-list",
 			Timeout: time.Second * 10,
-			Execute: func(dc *data_collector.DataCollector, ctx context.Context, ch chan JobResult) {
+			Execute: func(dc *collector.DataCollector, ctx context.Context, ch chan JobResult) {
 				jobResult := JobResult{Files: make(map[string][]byte), Error: nil}
 				for _, namespace := range dc.Namespaces {
 					result, err := dc.K8sCoreClientSet.CoreV1().ServiceAccounts(namespace).List(ctx, metav1.ListOptions{})
@@ -421,7 +420,7 @@ func CommonJobList() []Job {
 		{
 			Name:    "rolebindings-list",
 			Timeout: time.Second * 10,
-			Execute: func(dc *data_collector.DataCollector, ctx context.Context, ch chan JobResult) {
+			Execute: func(dc *collector.DataCollector, ctx context.Context, ch chan JobResult) {
 				jobResult := JobResult{Files: make(map[string][]byte), Error: nil}
 				for _, namespace := range dc.Namespaces {
 					result, err := dc.K8sCoreClientSet.RbacV1().RoleBindings(namespace).List(ctx, metav1.ListOptions{})
@@ -438,7 +437,7 @@ func CommonJobList() []Job {
 		{
 			Name:    "k8s-version",
 			Timeout: time.Second * 10,
-			Execute: func(dc *data_collector.DataCollector, ctx context.Context, ch chan JobResult) {
+			Execute: func(dc *collector.DataCollector, ctx context.Context, ch chan JobResult) {
 				jobResult := JobResult{Files: make(map[string][]byte), Error: nil}
 				result, err := dc.K8sCoreClientSet.ServerVersion()
 				if err != nil {
@@ -453,7 +452,7 @@ func CommonJobList() []Job {
 		{
 			Name:    "crd-info",
 			Timeout: time.Second * 10,
-			Execute: func(dc *data_collector.DataCollector, ctx context.Context, ch chan JobResult) {
+			Execute: func(dc *collector.DataCollector, ctx context.Context, ch chan JobResult) {
 				jobResult := JobResult{Files: make(map[string][]byte), Error: nil}
 				result, err := dc.K8sCrdClientSet.ApiextensionsV1().CustomResourceDefinitions().List(ctx, metav1.ListOptions{})
 				if err != nil {
@@ -468,7 +467,7 @@ func CommonJobList() []Job {
 		{
 			Name:    "clusterroles-info",
 			Timeout: time.Second * 10,
-			Execute: func(dc *data_collector.DataCollector, ctx context.Context, ch chan JobResult) {
+			Execute: func(dc *collector.DataCollector, ctx context.Context, ch chan JobResult) {
 				jobResult := JobResult{Files: make(map[string][]byte), Error: nil}
 				result, err := dc.K8sCoreClientSet.RbacV1().ClusterRoles().List(ctx, metav1.ListOptions{})
 				if err != nil {
@@ -483,7 +482,7 @@ func CommonJobList() []Job {
 		{
 			Name:    "clusterroles-bindings-info",
 			Timeout: time.Second * 10,
-			Execute: func(dc *data_collector.DataCollector, ctx context.Context, ch chan JobResult) {
+			Execute: func(dc *collector.DataCollector, ctx context.Context, ch chan JobResult) {
 				jobResult := JobResult{Files: make(map[string][]byte), Error: nil}
 				result, err := dc.K8sCoreClientSet.RbacV1().ClusterRoleBindings().List(ctx, metav1.ListOptions{})
 				if err != nil {
@@ -498,7 +497,7 @@ func CommonJobList() []Job {
 		{
 			Name:    "nodes-info",
 			Timeout: time.Second * 10,
-			Execute: func(dc *data_collector.DataCollector, ctx context.Context, ch chan JobResult) {
+			Execute: func(dc *collector.DataCollector, ctx context.Context, ch chan JobResult) {
 				jobResult := JobResult{Files: make(map[string][]byte), Error: nil}
 				result, err := dc.K8sCoreClientSet.CoreV1().Nodes().List(ctx, metav1.ListOptions{})
 				if err != nil {
@@ -513,7 +512,7 @@ func CommonJobList() []Job {
 		{
 			Name:    "metrics-info",
 			Timeout: time.Second * 10,
-			Execute: func(dc *data_collector.DataCollector, ctx context.Context, ch chan JobResult) {
+			Execute: func(dc *collector.DataCollector, ctx context.Context, ch chan JobResult) {
 				jobResult := JobResult{Files: make(map[string][]byte), Error: nil}
 				nodeMetrics, err := dc.K8sMetricsClientSet.MetricsV1beta1().NodeMetricses().List(ctx, metav1.ListOptions{})
 				if err != nil {
@@ -537,7 +536,7 @@ func CommonJobList() []Job {
 		{
 			Name:    "helm-info",
 			Timeout: time.Second * 10,
-			Execute: func(dc *data_collector.DataCollector, ctx context.Context, ch chan JobResult) {
+			Execute: func(dc *collector.DataCollector, ctx context.Context, ch chan JobResult) {
 				jobResult := JobResult{Files: make(map[string][]byte), Error: nil}
 				settings := dc.K8sHelmClientSet[dc.Namespaces[0]].GetSettings()
 				jsonSettings, err := json.MarshalIndent(settings, "", "  ")
@@ -552,7 +551,7 @@ func CommonJobList() []Job {
 		{
 			Name:    "helm-deployments",
 			Timeout: time.Second * 10,
-			Execute: func(dc *data_collector.DataCollector, ctx context.Context, ch chan JobResult) {
+			Execute: func(dc *collector.DataCollector, ctx context.Context, ch chan JobResult) {
 				jobResult := JobResult{Files: make(map[string][]byte), Error: nil}
 				for _, namespace := range dc.Namespaces {
 					releases, err := dc.K8sHelmClientSet[namespace].ListDeployedReleases()
