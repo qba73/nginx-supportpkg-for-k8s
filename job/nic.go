@@ -16,19 +16,20 @@ limitations under the License.
 
 **/
 
-package jobs
+package job
 
 import (
 	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/nginxinc/nginx-k8s-supportpkg/pkg/crds"
-	"github.com/nginxinc/nginx-k8s-supportpkg/pkg/data_collector"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"path/filepath"
 	"strings"
 	"time"
+
+	data_collector "github.com/nginxinc/nginx-k8s-supportpkg/collector"
+	crds "github.com/nginxinc/nginx-k8s-supportpkg/crd"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 func NICJobList() []Job {

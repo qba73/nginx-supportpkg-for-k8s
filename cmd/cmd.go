@@ -26,17 +26,17 @@ import (
 	"strings"
 	"time"
 
-	"github.com/nginxinc/nginx-k8s-supportpkg/pkg/data_collector"
-	"github.com/nginxinc/nginx-k8s-supportpkg/pkg/jobs"
-	"github.com/nginxinc/nginx-k8s-supportpkg/pkg/version"
+	"github.com/nginxinc/nginx-k8s-supportpkg/collector"
+	"github.com/nginxinc/nginx-k8s-supportpkg/job"
+	"github.com/nginxinc/nginx-k8s-supportpkg/version"
 	"github.com/spf13/cobra"
 )
 
 func Execute() {
 
 	var product string
-	var jobList []jobs.Job
-	collector := data_collector.DataCollector{}
+	var jobList []job.Job
+	collr := collector.DataCollector{}
 
 	var rootCmd = &cobra.Command{
 		Use:   "nginx-supportpkg",
@@ -44,33 +44,33 @@ func Execute() {
 		Long:  `nginx-supportpkg - a tool to create Ingress Controller diagnostics package`,
 		Run: func(cmd *cobra.Command, args []string) {
 			startTime := time.Now()
-			err := data_collector.NewDataCollector(&collector)
+			err := collector.NewDataCollector(&collr)
 			if err != nil {
 				fmt.Println(fmt.Errorf("unable to start data collector: %s", err))
 				os.Exit(1)
 			}
 
-			collector.Logger.Printf("Starting kubectl-nginx-supportpkg - version: %s - build: %s", version.Version, version.Build)
-			collector.Logger.Printf("Input args are %v", os.Args)
+			collr.Logger.Printf("Starting kubectl-nginx-supportpkg - version: %s - build: %s", version.Version, version.Build)
+			collr.Logger.Printf("Input args are %v", os.Args)
 
 			switch product {
 			case "nic":
-				jobList = slices.Concat(jobs.CommonJobList(), jobs.NICJobList())
+				jobList = slices.Concat(job.CommonJobList(), job.NICJobList())
 			case "ngf":
-				jobList = slices.Concat(jobs.CommonJobList(), jobs.NGFJobList())
+				jobList = slices.Concat(job.CommonJobList(), job.NGFJobList())
 			case "ngx":
-				jobList = slices.Concat(jobs.CommonJobList(), jobs.NGXJobList())
+				jobList = slices.Concat(job.CommonJobList(), job.NGXJobList())
 			case "nim":
-				jobList = slices.Concat(jobs.CommonJobList(), jobs.NIMJobList())
+				jobList = slices.Concat(job.CommonJobList(), job.NIMJobList())
 			default:
 				fmt.Printf("Error: product must be in the following list: [nic, ngf, ngx, nim]\n")
 				os.Exit(1)
 			}
 
-			if collector.AllNamespacesExist() {
+			if collr.AllNamespacesExist() {
 				failedJobs := 0
 				totalJobs := len(jobList)
-				var jobTimings []data_collector.JobInfo
+				var jobTimings []collector.JobInfo
 				const jobNameWidth = 30
 
 				for _, job := range jobList {
@@ -83,12 +83,12 @@ func Execute() {
 					fmt.Printf("%s ", strings.Repeat(".", dots))
 					// Record job start and end time to calculate duration
 					jobStartTime := time.Now()
-					err, skipped, files := job.Collect(&collector)
+					err, skipped, files := job.Collect(&collr)
 					jobEndTime := time.Now()
 					duration := jobEndTime.Sub(jobStartTime)
 
 					// Create job info record
-					jobInfo := data_collector.JobInfo{
+					jobInfo := collector.JobInfo{
 						Name:      job.Name,
 						StartTime: jobStartTime.UTC().Format(time.RFC3339Nano),
 						EndTime:   jobEndTime.UTC().Format(time.RFC3339Nano),
@@ -109,19 +109,19 @@ func Execute() {
 				}
 
 				// Generate manifest with job timings
-				manifestData, err := collector.GenerateManifest(product, startTime, totalJobs, failedJobs, jobTimings)
+				manifestData, err := collr.GenerateManifest(product, startTime, totalJobs, failedJobs, jobTimings)
 				if err != nil {
 					fmt.Printf("Warning: Failed to generate manifest: %v\n", err)
 				} else {
 					// Save manifest to base directory
-					manifestPath := filepath.Join(collector.BaseDir, "manifest.json")
+					manifestPath := filepath.Join(collr.BaseDir, "manifest.json")
 					err = os.WriteFile(manifestPath, manifestData, 0644)
 					if err != nil {
 						fmt.Printf("Warning: Failed to write manifest: %v\n", err)
 					}
 				}
 
-				tarFile, err := collector.WrapUp(product)
+				tarFile, err := collr.WrapUp(product)
 				if err != nil {
 					fmt.Println(fmt.Errorf("error when wrapping up: %s", err))
 					os.Exit(1)
@@ -140,7 +140,7 @@ func Execute() {
 		},
 	}
 
-	rootCmd.Flags().StringSliceVarP(&collector.Namespaces, "namespace", "n", []string{}, "list of namespaces to collect information from")
+	rootCmd.Flags().StringSliceVarP(&collr.Namespaces, "namespace", "n", []string{}, "list of namespaces to collect information from")
 	if err := rootCmd.MarkFlagRequired("namespace"); err != nil {
 		fmt.Println(err)
 		os.Exit(1)
@@ -152,8 +152,8 @@ func Execute() {
 		os.Exit(1)
 	}
 
-	rootCmd.Flags().BoolVarP(&collector.ExcludeDBData, "exclude-db-data", "d", false, "exclude DB data collection")
-	rootCmd.Flags().BoolVarP(&collector.ExcludeTimeSeriesData, "exclude-time-series-data", "t", false, "exclude time series data collection")
+	rootCmd.Flags().BoolVarP(&collr.ExcludeDBData, "exclude-db-data", "d", false, "exclude DB data collection")
+	rootCmd.Flags().BoolVarP(&collr.ExcludeTimeSeriesData, "exclude-time-series-data", "t", false, "exclude time series data collection")
 
 	versionStr := "nginx-supportpkg - version: " + version.Version + " - build: " + version.Build + "\n"
 	rootCmd.SetVersionTemplate(versionStr)

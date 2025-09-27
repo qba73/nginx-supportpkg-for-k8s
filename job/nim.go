@@ -16,7 +16,7 @@ limitations under the License.
 
 **/
 
-package jobs
+package job
 
 import (
 	"context"
@@ -24,7 +24,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/nginxinc/nginx-k8s-supportpkg/pkg/data_collector"
+	data_collector "github.com/nginxinc/nginx-k8s-supportpkg/collector"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 

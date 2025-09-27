@@ -16,7 +16,7 @@ limitations under the License.
 
 **/
 
-package data_collector
+package collector
 
 import (
 	"archive/tar"
@@ -33,8 +33,8 @@ import (
 	"time"
 
 	helmClient "github.com/mittwald/go-helm-client"
-	"github.com/nginxinc/nginx-k8s-supportpkg/pkg/crds"
-	"github.com/nginxinc/nginx-k8s-supportpkg/pkg/version"
+	crds "github.com/nginxinc/nginx-k8s-supportpkg/crd"
+	"github.com/nginxinc/nginx-k8s-supportpkg/version"
 	corev1 "k8s.io/api/core/v1"
 	crdClient "k8s.io/apiextensions-apiserver/pkg/client/clientset/clientset"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"

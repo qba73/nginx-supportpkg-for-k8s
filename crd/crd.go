@@ -16,7 +16,7 @@ limitations under the License.
 
 **/
 
-package crds
+package crd
 
 type Crd struct {
 	Resource string
